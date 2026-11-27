@@ -1,0 +1,18 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Microsoft Office temporary lock files
+~$*
+
+# Logs & local environment overrides
+*.log
+.env
+.env.local
