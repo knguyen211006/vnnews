@@ -4,7 +4,7 @@ $isAdmin = Auth::isAdmin();
 $pendingCount = $isAdmin ? (int) db_scalar("SELECT COUNT(*) FROM posts WHERE status = 'pending' AND deleted_at IS NULL") : 0;
 $pageTitle = isset($title) ? $title : (isset($pageTitle) ? $pageTitle : 'Bảng điều khiển - VNNews CMS');
 
-$reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$reqPath = parse_url((isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/'), PHP_URL_PATH);
 $prefix = base_path_prefix();
 if ($prefix !== '' && strpos((string) $reqPath, $prefix) === 0) {
     $reqPath = substr((string) $reqPath, strlen($prefix));
@@ -74,9 +74,9 @@ if ($prefix !== '' && strpos((string) $reqPath, $prefix) === 0) {
             <span class="fs-5 fw-bold">VNNews <span class="text-info">CMS</span></span>
         </a>
 
-        <div class="sidebar-heading"><?php echo ($currentUser['role'] ?? 'user') === 'user' ? 'Tài khoản Độc giả' : 'Không gian Tác giả'; ?></div>
+        <div class="sidebar-heading"><?php echo (isset($currentUser['role']) ? $currentUser['role'] : 'user') === 'user' ? 'Tài khoản Độc giả' : 'Không gian Tác giả'; ?></div>
         <ul class="nav flex-column">
-            <?php if (in_array($currentUser['role'] ?? '', array('admin', 'author'), true)): ?>
+            <?php if (in_array((isset($currentUser['role']) ? $currentUser['role'] : ''), array('admin', 'author'), true)): ?>
                 <li class="nav-item">
                     <a href="<?php echo e(app_url('/dashboard')); ?>" class="nav-link <?php echo ($reqPath === '/dashboard') ? 'active' : ''; ?>">
                         <i class="bi bi-speedometer2"></i> Tổng quan
@@ -159,7 +159,7 @@ if ($prefix !== '' && strpos((string) $reqPath, $prefix) === 0) {
                 <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
                     <i class="bi bi-list fs-5"></i>
                 </button>
-                <h6 class="mb-0 fw-bold"><?php echo e($headerTitle ?? $pageTitle); ?></h6>
+                <h6 class="mb-0 fw-bold"><?php echo e(isset($headerTitle) ? $headerTitle : $pageTitle); ?></h6>
             </div>
 
             <div class="ms-auto d-flex align-items-center gap-3">
@@ -174,13 +174,13 @@ if ($prefix !== '' && strpos((string) $reqPath, $prefix) === 0) {
                 <div class="dropdown">
                     <a href="#" class="d-flex align-items-center gap-2 text-decoration-none text-body dropdown-toggle" data-bs-toggle="dropdown">
                         <span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width: 34px; height: 34px; font-size: 0.85rem;">
-                            <?php echo e(user_initials($currentUser['name'] ?? 'U')); ?>
+                            <?php echo e(user_initials(isset($currentUser['name']) ? $currentUser['name'] : 'U')); ?>
                         </span>
                         <div class="d-none d-md-block lh-sm text-start">
-                            <?php $cleanDashName = trim((string) preg_replace('/\s*\(.*?\)\s*/', '', (string) ($currentUser['name'] ?? ''))); ?>
-                            <div class="fw-semibold small"><?php echo e($cleanDashName !== '' ? $cleanDashName : ($currentUser['name'] ?? '')); ?></div>
+                            <?php $cleanDashName = trim((string) preg_replace('/\s*\(.*?\)\s*/', '', (string) (isset($currentUser['name']) ? $currentUser['name'] : ''))); ?>
+                            <div class="fw-semibold small"><?php echo e($cleanDashName !== '' ? $cleanDashName : (isset($currentUser['name']) ? $currentUser['name'] : '')); ?></div>
                             <span class="badge <?php echo $isAdmin ? 'bg-danger' : 'bg-info text-dark'; ?>" style="font-size: 0.68rem;">
-                                <?php echo strtoupper(e($currentUser['role'] ?? 'author')); ?>
+                                <?php echo strtoupper(e(isset($currentUser['role']) ? $currentUser['role'] : 'author')); ?>
                             </span>
                         </div>
                     </a>

@@ -51,8 +51,8 @@
                             <tr>
                                 <td class="fw-semibold"><?php echo e($cat['name']); ?></td>
                                 <td><code><?php echo e($cat['slug']); ?></code></td>
-                                <td><?php echo e($cat['parent_name'] ?? '-'); ?></td>
-                                <td><span class="badge bg-primary bg-opacity-10 text-primary"><?php echo (int) ($cat['posts_count'] ?? 0); ?></span></td>
+                                <td><?php echo e(isset($cat['parent_name']) ? $cat['parent_name'] : '-'); ?></td>
+                                <td><span class="badge bg-primary bg-opacity-10 text-primary"><?php echo (int) (isset($cat['posts_count']) ? $cat['posts_count'] : 0); ?></span></td>
                                 <td class="text-end">
                                     <form action="<?php echo e(app_url('/dashboard/admin/categories/' . (int) $cat['id'])); ?>" method="POST" class="d-inline" onsubmit="return confirm('Xóa chuyên mục này?');">
                                         <?php echo csrf_field(); ?>

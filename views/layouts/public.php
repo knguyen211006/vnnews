@@ -4,7 +4,7 @@ $siteDescription = get_setting('site_description', 'Hệ thống quản lý tin 
 $pageTitle = isset($title) ? $title : (isset($pageTitle) ? $pageTitle : ($siteName . ' - Tin tức & Blog Công nghệ, Đời sống'));
 $metaDescription = isset($metaDescription) ? $metaDescription : $siteDescription;
 $currentUser = Auth::user();
-$reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$reqPath = parse_url((isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/'), PHP_URL_PATH);
 $prefix = base_path_prefix();
 if ($prefix !== '' && strpos((string) $reqPath, $prefix) === 0) {
     $reqPath = substr((string) $reqPath, strlen($prefix));
@@ -158,7 +158,7 @@ if ($prefix !== '' && strpos((string) $reqPath, $prefix) === 0) {
                     <div class="d-flex align-items-center gap-2">
                         <form action="<?php echo e(app_url('/tim-kiem')); ?>" method="GET" class="d-flex" role="search">
                             <div class="input-group input-group-sm">
-                                <input type="search" name="q" class="form-control" placeholder="Tìm tin tức..." value="<?php echo e($_GET['q'] ?? ''); ?>" aria-label="Tìm kiếm">
+                                <input type="search" name="q" class="form-control" placeholder="Tìm tin tức..." value="<?php echo e(isset($_GET['q']) ? $_GET['q'] : ''); ?>" aria-label="Tìm kiếm">
                                 <button class="btn btn-primary" type="submit" title="Tìm kiếm">
                                     <i class="bi bi-search"></i>
                                 </button>

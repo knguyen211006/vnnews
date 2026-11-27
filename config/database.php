@@ -1,6 +1,6 @@
 <?php
 /**
- * Cấu hình kết nối CSDL MySQL bằng PDO thuần (tương thích PHP 7.4+ & PHP 8.x)
+ * Cấu hình kết nối CSDL MySQL bằng PDO thuần (tương thích PHP 5.4+ / 7.x / 8.x)
  */
 class Database
 {
@@ -12,30 +12,54 @@ class Database
             return self::$pdo;
         }
 
-        $host = '127.0.0.1';
-        $port = '3306';
-        $dbname = 'cms_tin_tuc';
-        $username = 'root';
-        $password = '';
-        $charset = 'utf8mb4';
+        $host = getenv('DB_HOST');
+        $host = ($host !== false && $host !== '') ? $host : '127.0.0.1';
 
-        $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset={$charset}";
+        $port = getenv('DB_PORT');
+        $port = ($port !== false && $port !== '') ? $port : '3306';
+
+        $dbname = getenv('DB_DATABASE');
+        $dbname = ($dbname !== false && $dbname !== '') ? $dbname : 'cms_tin_tuc';
+
+        $username = getenv('DB_USERNAME');
+        $username = ($username !== false && $username !== '') ? $username : 'root';
+
+        $password = getenv('DB_PASSWORD');
+        $password = ($password !== false) ? $password : '';
+
         $options = array(
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
         );
 
-        try {
-            self::$pdo = new PDO($dsn, $username, $password, $options);
-        } catch (PDOException $e) {
-            http_response_code(500);
+        $connected = false;
+        $lastError = null;
+        foreach (array('utf8mb4', 'utf8') as $charset) {
+            $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset={$charset}";
+            try {
+                self::$pdo = new PDO($dsn, $username, $password, $options);
+                self::$pdo->exec("SET NAMES {$charset}");
+                $connected = true;
+                break;
+            } catch (PDOException $e) {
+                $lastError = $e;
+            }
+        }
+
+        if (!$connected) {
+            if (function_exists('http_response_code')) {
+                http_response_code(500);
+            } else {
+                header('HTTP/1.1 500 Internal Server Error', true, 500);
+            }
+            $errMsg = $lastError ? $lastError->getMessage() : 'Unknown database error';
             die('<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Lỗi kết nối CSDL</title>
                 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"></head>
                 <body class="bg-light p-5"><div class="container"><div class="alert alert-danger shadow-sm">
-                <h4 class="alert-heading">Không thể kết nối MySQL (cms_tin_tuc)!</h4>
-                <p>Vui lòng bật <strong>MySQL</strong> trong XAMPP Control Panel và đảm bảo đã import file <code>database/schema.sql</code>.</p>
-                <hr><small class="text-muted">' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . '</small>
+                <h4 class="alert-heading">Không thể kết nối MySQL (' . htmlspecialchars($dbname, ENT_QUOTES, 'UTF-8') . ' - cổng ' . htmlspecialchars($port, ENT_QUOTES, 'UTF-8') . ')!</h4>
+                <p>Vui lòng bật <strong>MySQL</strong> trong XAMPP/Laragon/WAMP Control Panel và đảm bảo đã import file <code>database/schema.sql</code>.</p>
+                <hr><small class="text-muted">' . htmlspecialchars($errMsg, ENT_QUOTES, 'UTF-8') . '</small>
                 </div></div></body></html>');
         }
 

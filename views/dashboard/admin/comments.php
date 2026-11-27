@@ -6,14 +6,14 @@
     <div class="card-body">
         <form action="<?php echo e(app_url('/dashboard/admin/comments')); ?>" method="GET" class="row g-2">
             <div class="col-md-5">
-                <input type="search" name="q" class="form-control form-control-sm" placeholder="Tìm nội dung hoặc tên người bình luận..." value="<?php echo e($filters['q'] ?? ''); ?>">
+                <input type="search" name="q" class="form-control form-control-sm" placeholder="Tìm nội dung hoặc tên người bình luận..." value="<?php echo e(isset($filters['q']) ? $filters['q'] : ''); ?>">
             </div>
             <div class="col-md-4">
                 <select name="status" class="form-select form-select-sm">
                     <option value="">-- Tất cả trạng thái --</option>
-                    <option value="approved" <?php echo ($filters['status'] ?? '') === 'approved' ? 'selected' : ''; ?>>Đã duyệt</option>
-                    <option value="pending" <?php echo ($filters['status'] ?? '') === 'pending' ? 'selected' : ''; ?>>Chờ duyệt</option>
-                    <option value="spam" <?php echo ($filters['status'] ?? '') === 'spam' ? 'selected' : ''; ?>>Spam</option>
+                    <option value="approved" <?php echo (isset($filters['status']) ? $filters['status'] : '') === 'approved' ? 'selected' : ''; ?>>Đã duyệt</option>
+                    <option value="pending" <?php echo (isset($filters['status']) ? $filters['status'] : '') === 'pending' ? 'selected' : ''; ?>>Chờ duyệt</option>
+                    <option value="spam" <?php echo (isset($filters['status']) ? $filters['status'] : '') === 'spam' ? 'selected' : ''; ?>>Spam</option>
                 </select>
             </div>
             <div class="col-md-3 d-grid">
@@ -39,9 +39,9 @@
                 <?php if (!empty($comments)): ?>
                     <?php foreach ($comments as $c): ?>
                         <tr>
-                            <td class="fw-semibold"><?php echo e($c['user_name'] ?? $c['author_name'] ?? 'Độc giả'); ?></td>
+                            <td class="fw-semibold"><?php echo e((isset($c['user_name']) ? $c['user_name'] : (isset($c['author_name']) ? $c['author_name'] : 'Độc giả'))); ?></td>
                             <td><?php echo e(limit_text($c['content'], 90)); ?></td>
-                            <td><?php echo e(limit_text($c['post_title'] ?? '', 45)); ?></td>
+                            <td><?php echo e(limit_text((isset($c['post_title']) ? $c['post_title'] : ''), 45)); ?></td>
                             <td>
                                 <span class="badge <?php echo $c['status'] === 'approved' ? 'bg-success' : ($c['status'] === 'spam' ? 'bg-danger' : 'bg-warning text-dark'); ?>">
                                     <?php echo e($c['status']); ?>

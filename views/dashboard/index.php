@@ -4,7 +4,7 @@
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
                     <div class="text-body-secondary small fw-semibold">Tổng bài viết</div>
-                    <div class="fs-3 fw-bold text-primary"><?php echo number_format((int) ($stats['total_posts'] ?? 0)); ?></div>
+                    <div class="fs-3 fw-bold text-primary"><?php echo number_format((int) (isset($stats['total_posts']) ? $stats['total_posts'] : 0)); ?></div>
                 </div>
                 <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3"><i class="bi bi-file-earmark-text fs-4"></i></div>
             </div>
@@ -15,7 +15,7 @@
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
                     <div class="text-body-secondary small fw-semibold">Đã xuất bản</div>
-                    <div class="fs-3 fw-bold text-success"><?php echo number_format((int) ($stats['published_posts'] ?? 0)); ?></div>
+                    <div class="fs-3 fw-bold text-success"><?php echo number_format((int) (isset($stats['published_posts']) ? $stats['published_posts'] : 0)); ?></div>
                 </div>
                 <div class="bg-success bg-opacity-10 text-success rounded-circle p-3"><i class="bi bi-check-circle fs-4"></i></div>
             </div>
@@ -26,7 +26,7 @@
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
                     <div class="text-body-secondary small fw-semibold">Chờ duyệt</div>
-                    <div class="fs-3 fw-bold text-warning"><?php echo number_format((int) ($stats['pending_posts'] ?? 0)); ?></div>
+                    <div class="fs-3 fw-bold text-warning"><?php echo number_format((int) (isset($stats['pending_posts']) ? $stats['pending_posts'] : 0)); ?></div>
                 </div>
                 <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-3"><i class="bi bi-hourglass-split fs-4"></i></div>
             </div>
@@ -37,7 +37,7 @@
             <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
                     <div class="text-body-secondary small fw-semibold">Tổng lượt xem</div>
-                    <div class="fs-3 fw-bold text-info"><?php echo number_format((int) ($stats['total_views'] ?? 0)); ?></div>
+                    <div class="fs-3 fw-bold text-info"><?php echo number_format((int) (isset($stats['total_views']) ? $stats['total_views'] : 0)); ?></div>
                 </div>
                 <div class="bg-info bg-opacity-10 text-info rounded-circle p-3"><i class="bi bi-eye fs-4"></i></div>
             </div>
@@ -80,9 +80,9 @@
                                             <?php echo e(limit_text($rp['title'], 55)); ?>
                                         </a>
                                     </td>
-                                    <td><?php echo e($rp['category_name'] ?? ''); ?></td>
+                                    <td><?php echo e(isset($rp['category_name']) ? $rp['category_name'] : ''); ?></td>
                                     <td><?php echo post_status_badge($rp['status']); ?></td>
-                                    <td class="text-end"><?php echo number_format((int) ($rp['views'] ?? 0)); ?></td>
+                                    <td class="text-end"><?php echo number_format((int) (isset($rp['views']) ? $rp['views'] : 0)); ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php else: ?>
@@ -124,10 +124,10 @@ document.addEventListener('DOMContentLoaded', function() {
     new Chart(ctx, {
         type: 'line',
         data: {
-            labels: <?php echo json_encode($chartLabels ?? array()); ?>,
+            labels: <?php echo json_encode(isset($chartLabels) ? $chartLabels : array()); ?>,
             datasets: [{
                 label: 'Lượt xem',
-                data: <?php echo json_encode($chartData ?? array()); ?>,
+                data: <?php echo json_encode(isset($chartData) ? $chartData : array()); ?>,
                 borderColor: '#0d6efd',
                 backgroundColor: 'rgba(13, 110, 253, 0.12)',
                 fill: true,

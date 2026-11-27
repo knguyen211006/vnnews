@@ -10,15 +10,15 @@
                     <input type="hidden" name="_method" value="PUT">
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Họ và tên</label>
-                        <input type="text" name="name" class="form-control" value="<?php echo e($user['name'] ?? ''); ?>" required>
+                        <input type="text" name="name" class="form-control" value="<?php echo e(isset($user['name']) ? $user['name'] : ''); ?>" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Email</label>
-                        <input type="email" class="form-control" value="<?php echo e($user['email'] ?? ''); ?>" disabled>
+                        <input type="email" class="form-control" value="<?php echo e(isset($user['email']) ? $user['email'] : ''); ?>" disabled>
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Giới thiệu bản thân (Bio)</label>
-                        <textarea name="bio" rows="4" class="form-control"><?php echo e($user['bio'] ?? ''); ?></textarea>
+                        <textarea name="bio" rows="4" class="form-control"><?php echo e(isset($user['bio']) ? $user['bio'] : ''); ?></textarea>
                     </div>
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-save me-1"></i>Lưu thay đổi

@@ -13,7 +13,7 @@
     <div class="text-center p-4">
         <h1 class="display-1 fw-bold text-danger">403</h1>
         <h4 class="fw-bold mb-3">Bạn không có quyền truy cập trang này</h4>
-        <p class="text-muted mb-4"><?php echo e($message ?? $errorMessage ?? 'Vui lòng liên hệ Quản trị viên nếu bạn cần cấp quyền truy cập.'); ?></p>
+        <p class="text-muted mb-4"><?php echo e((isset($message) ? $message : (isset($errorMessage) ? $errorMessage : 'Vui lòng liên hệ Quản trị viên nếu bạn cần cấp quyền truy cập.'))); ?></p>
         <a href="<?php echo e(app_url('/')); ?>" class="btn btn-primary fw-semibold"><i class="bi bi-house-door me-1"></i>Về trang chủ</a>
     </div>
 </body>

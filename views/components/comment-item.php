@@ -3,7 +3,7 @@ if (!function_exists('render_comment_tree')) {
     function render_comment_tree($comment, $level = 1)
     {
         $levelClass = $level === 2 ? 'comment-level-2 mt-3' : ($level >= 3 ? 'comment-level-3 mt-3' : 'mb-3');
-        $displayName = !empty($comment['user_name']) ? $comment['user_name'] : ($comment['author_name'] ?? 'Độc giả');
+        $displayName = !empty($comment['user_name']) ? $comment['user_name'] : (isset($comment['author_name']) ? $comment['author_name'] : 'Độc giả');
         $isAuthorBadge = !empty($comment['user_role']) && in_array($comment['user_role'], array('admin', 'author'), true);
         ?>
         <div class="<?php echo $levelClass; ?>" id="comment-<?php echo (int) $comment['id']; ?>">

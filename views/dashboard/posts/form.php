@@ -21,15 +21,15 @@ $actionUrl = $isEdit ? app_url('/dashboard/posts/' . (int) $post['id']) : app_ur
                 <div class="card-body">
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Tiêu đề bài viết <span class="text-danger">*</span></label>
-                        <input type="text" name="title" class="form-control form-control-lg" value="<?php echo e($post['title'] ?? old('title')); ?>" required>
+                        <input type="text" name="title" class="form-control form-control-lg" value="<?php echo e(isset($post['title']) ? $post['title'] : old('title')); ?>" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Tóm tắt ngắn (Excerpt)</label>
-                        <textarea name="excerpt" rows="3" class="form-control" placeholder="Mô tả ngắn hiển thị ở trang chủ..."><?php echo e($post['excerpt'] ?? old('excerpt')); ?></textarea>
+                        <textarea name="excerpt" rows="3" class="form-control" placeholder="Mô tả ngắn hiển thị ở trang chủ..."><?php echo e(isset($post['excerpt']) ? $post['excerpt'] : old('excerpt')); ?></textarea>
                     </div>
                     <div class="mb-0">
                         <label class="form-label fw-semibold">Nội dung chi tiết <span class="text-danger">*</span></label>
-                        <textarea name="content" id="postContentEditor" rows="16" class="form-control"><?php echo e($post['content'] ?? old('content')); ?></textarea>
+                        <textarea name="content" id="postContentEditor" rows="16" class="form-control"><?php echo e(isset($post['content']) ? $post['content'] : old('content')); ?></textarea>
                     </div>
                 </div>
             </div>
@@ -44,7 +44,7 @@ $actionUrl = $isEdit ? app_url('/dashboard/posts/' . (int) $post['id']) : app_ur
                         <select name="category_id" class="form-select" required>
                             <option value="">-- Chọn chuyên mục --</option>
                             <?php foreach ($categories as $cat): ?>
-                                <option value="<?php echo (int) $cat['id']; ?>" <?php echo ((string) ($post['category_id'] ?? old('category_id')) === (string) $cat['id']) ? 'selected' : ''; ?>>
+                                <option value="<?php echo (int) $cat['id']; ?>" <?php echo ((string) (isset($post['category_id']) ? $post['category_id'] : old('category_id')) === (string) $cat['id']) ? 'selected' : ''; ?>>
                                     <?php echo e($cat['name']); ?>
                                 </option>
                             <?php endforeach; ?>
@@ -55,7 +55,7 @@ $actionUrl = $isEdit ? app_url('/dashboard/posts/' . (int) $post['id']) : app_ur
                         <div class="mb-3">
                             <label class="form-label small fw-semibold">Trạng thái</label>
                             <select name="status" class="form-select">
-                                <?php $curStatus = $post['status'] ?? 'draft'; ?>
+                                <?php $curStatus = (isset($post['status']) ? $post['status'] : 'draft'); ?>
                                 <option value="draft" <?php echo $curStatus === 'draft' ? 'selected' : ''; ?>>Bản nháp</option>
                                 <option value="pending" <?php echo $curStatus === 'pending' ? 'selected' : ''; ?>>Chờ duyệt</option>
                                 <option value="published" <?php echo $curStatus === 'published' ? 'selected' : ''; ?>>Xuất bản ngay</option>
@@ -101,7 +101,7 @@ $actionUrl = $isEdit ? app_url('/dashboard/posts/' . (int) $post['id']) : app_ur
                     <?php foreach ($tags as $t): ?>
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" name="tags[]" value="<?php echo (int) $t['id']; ?>" id="tag-<?php echo (int) $t['id']; ?>"
-                                <?php echo in_array((int) $t['id'], $selectedTags ?? array(), true) ? 'checked' : ''; ?>>
+                                <?php echo in_array((int) $t['id'], (isset($selectedTags) ? $selectedTags : array()), true) ? 'checked' : ''; ?>>
                             <label class="form-check-label small" for="tag-<?php echo (int) $t['id']; ?>">
                                 #<?php echo e($t['name']); ?>
                             </label>

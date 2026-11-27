@@ -59,7 +59,7 @@
                             <tr>
                                 <td class="fw-semibold">#<?php echo e($t['name']); ?></td>
                                 <td><code><?php echo e($t['slug']); ?></code></td>
-                                <td><?php echo (int) ($t['posts_count'] ?? 0); ?></td>
+                                <td><?php echo (int) (isset($t['posts_count']) ? $t['posts_count'] : 0); ?></td>
                                 <td class="text-end">
                                     <form action="<?php echo e(app_url('/dashboard/admin/tags/' . (int) $t['id'])); ?>" method="POST" class="d-inline" onsubmit="return confirm('Xóa thẻ này?');">
                                         <?php echo csrf_field(); ?>

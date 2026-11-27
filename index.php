@@ -1,12 +1,27 @@
 <?php
 /**
- * VNNews CMS - Pure PHP 7.4+ Front Controller & Router
+ * VNNews CMS - Pure PHP (5.4+ / 7.x / 8.x) Front Controller & Router
  */
 
-declare(strict_types=1);
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+if (function_exists('session_status')) {
+    $needSession = (session_status() === PHP_SESSION_NONE);
+} else {
+    $needSession = (session_id() === '');
+}
+if ($needSession) {
+    $started = @session_start();
+    if (!$started) {
+        $fallbackSessionDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'vnnews_sessions';
+        if (!is_dir($fallbackSessionDir)) {
+            @mkdir($fallbackSessionDir, 0777, true);
+        }
+        if (is_dir($fallbackSessionDir)) {
+            session_save_path($fallbackSessionDir);
+            @session_start();
+        }
+    }
 }
 
 date_default_timezone_set('Asia/Ho_Chi_Minh');
@@ -25,7 +40,7 @@ require_once BASE_PATH . '/controllers/AuthorController.php';
 require_once BASE_PATH . '/controllers/AdminController.php';
 
 // Determine HTTP method (with _method spoofing for HTML forms)
-$method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+$method = strtoupper(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET');
 if ($method === 'POST' && !empty($_POST['_method'])) {
     $spoofed = strtoupper(trim((string) $_POST['_method']));
     if (in_array($spoofed, array('PUT', 'PATCH', 'DELETE'), true)) {
@@ -34,7 +49,7 @@ if ($method === 'POST' && !empty($_POST['_method'])) {
 }
 
 // Parse request path relative to base_path_prefix()
-$requestUri = $_SERVER['REQUEST_URI'] ?? '/';
+$requestUri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
 $path = parse_url($requestUri, PHP_URL_PATH);
 if (!is_string($path)) {
     $path = '/';
@@ -257,6 +272,9 @@ try {
     }
 
     abort_http(404, 'Trang bạn tìm kiếm không tồn tại.');
+} catch (Exception $ex) {
+    error_log('[VNNews PHP] ' . $ex->getMessage() . ' in ' . $ex->getFile() . ':' . $ex->getLine());
+    abort_http(500, 'Đã xảy ra lỗi hệ thống: ' . $ex->getMessage());
 } catch (Throwable $ex) {
     error_log('[VNNews PHP] ' . $ex->getMessage() . ' in ' . $ex->getFile() . ':' . $ex->getLine());
     abort_http(500, 'Đã xảy ra lỗi hệ thống: ' . $ex->getMessage());

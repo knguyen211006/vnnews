@@ -123,7 +123,7 @@ class AuthController
             flash_set('error', 'Không tìm thấy tài khoản với email này.');
             redirect_to('/quen-mat-khau');
         }
-        $token = bin2hex(random_bytes(24));
+        $token = secure_random_hex(24);
         db_execute('DELETE FROM password_reset_tokens WHERE email = ?', array($email));
         db_execute('INSERT INTO password_reset_tokens (email, token, created_at) VALUES (?, ?, NOW())', array($email, $token));
         flash_set('success', 'Đã tạo liên kết đặt lại mật khẩu (chế độ local): ' . app_url('/dat-lai-mat-khau/' . $token . '?email=' . urlencode($email)));

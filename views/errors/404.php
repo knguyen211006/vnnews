@@ -13,7 +13,7 @@
     <div class="text-center p-4">
         <h1 class="display-1 fw-bold text-primary">404</h1>
         <h4 class="fw-bold mb-3">Không tìm thấy trang</h4>
-        <p class="text-muted mb-4"><?php echo e($message ?? $errorMessage ?? 'Nội dung bạn đang tìm kiếm không tồn tại hoặc đã bị xóa.'); ?></p>
+        <p class="text-muted mb-4"><?php echo e((isset($message) ? $message : (isset($errorMessage) ? $errorMessage : 'Nội dung bạn đang tìm kiếm không tồn tại hoặc đã bị xóa.'))); ?></p>
         <a href="<?php echo e(app_url('/')); ?>" class="btn btn-primary fw-semibold"><i class="bi bi-house-door me-1"></i>Về trang chủ</a>
     </div>
 </body>

@@ -32,7 +32,7 @@
                 <?php endforeach; ?>
             </div>
 
-            <?php if (($pagination['last_page'] ?? 1) > 1): ?>
+            <?php if ((isset($pagination['last_page']) ? $pagination['last_page'] : 1) > 1): ?>
                 <nav aria-label="Phân trang">
                     <ul class="pagination justify-content-center">
                         <?php for ($p = 1; $p <= (int) $pagination['last_page']; $p++): ?>

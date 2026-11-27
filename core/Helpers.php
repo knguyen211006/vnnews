@@ -1,7 +1,147 @@
 <?php
 /**
- * Các hàm tiện ích dùng chung cho toàn bộ hệ thống VNNews CMS (PHP thuần)
+ * Các hàm tiện ích dùng chung cho toàn bộ hệ thống VNNews CMS (PHP thuần 5.4+ / 7.x / 8.x)
  */
+
+// --- Compatibility Polyfills for older PHP (5.4 / 5.5 / 5.6) & missing extensions ---
+
+if (!function_exists('hash_equals')) {
+    function hash_equals($known_string, $user_string)
+    {
+        if (!is_string($known_string) || !is_string($user_string)) {
+            return false;
+        }
+        $known_len = strlen($known_string);
+        if ($known_len !== strlen($user_string)) {
+            return false;
+        }
+        $ret = 0;
+        for ($i = 0; $i < $known_len; $i++) {
+            $ret |= ord($known_string[$i]) ^ ord($user_string[$i]);
+        }
+        return $ret === 0;
+    }
+}
+
+if (!defined('PASSWORD_BCRYPT')) {
+    define('PASSWORD_BCRYPT', 1);
+}
+
+if (!function_exists('password_hash')) {
+    function password_hash($password, $algo, $options = array())
+    {
+        $cost = isset($options['cost']) ? (int)$options['cost'] : 10;
+        if ($cost < 4 || $cost > 31) {
+            $cost = 10;
+        }
+        $saltRaw = secure_random_hex(16);
+        $salt = substr(str_replace('+', '.', base64_encode(pack('H*', $saltRaw))), 0, 22);
+        return crypt((string)$password, sprintf('$2y$%02d$%s', $cost, $salt));
+    }
+}
+
+if (!function_exists('password_verify')) {
+    function password_verify($password, $hash)
+    {
+        $ret = crypt((string)$password, (string)$hash);
+        if (!is_string($ret) || strlen($ret) !== strlen((string)$hash) || strlen($ret) <= 13) {
+            return false;
+        }
+        return hash_equals((string)$hash, $ret);
+    }
+}
+
+if (!function_exists('mb_strlen')) {
+    function mb_strlen($str, $encoding = 'UTF-8')
+    {
+        if (function_exists('iconv_strlen')) {
+            $len = @iconv_strlen((string)$str, $encoding);
+            if ($len !== false) {
+                return $len;
+            }
+        }
+        return strlen(utf8_decode((string)$str));
+    }
+}
+
+if (!function_exists('mb_substr')) {
+    function mb_substr($str, $start, $length = null, $encoding = 'UTF-8')
+    {
+        if (function_exists('iconv_substr')) {
+            $res = ($length === null)
+                ? @iconv_substr((string)$str, (int)$start, mb_strlen($str, $encoding), $encoding)
+                : @iconv_substr((string)$str, (int)$start, (int)$length, $encoding);
+            if ($res !== false) {
+                return $res;
+            }
+        }
+        return ($length === null) ? substr((string)$str, (int)$start) : substr((string)$str, (int)$start, (int)$length);
+    }
+}
+
+if (!function_exists('mb_strrpos')) {
+    function mb_strrpos($haystack, $needle, $offset = 0, $encoding = 'UTF-8')
+    {
+        if (function_exists('iconv_strrpos')) {
+            $pos = @iconv_strrpos((string)$haystack, (string)$needle, $encoding);
+            if ($pos !== false) {
+                return $pos;
+            }
+        }
+        return strrpos((string)$haystack, (string)$needle, (int)$offset);
+    }
+}
+
+if (!function_exists('mb_strtolower')) {
+    function mb_strtolower($str, $encoding = 'UTF-8')
+    {
+        $upper = array('Á','À','Ả','Ã','Ạ','Ă','Ắ','Ằ','Ẳ','Ẵ','Ặ','Â','Ấ','Ầ','Ẩ','Ẫ','Ậ','Đ','É','È','Ẻ','Ẽ','Ẹ','Ê','Ế','Ề','Ể','Ễ','Ệ','Í','Ì','Ỉ','Ĩ','Ị','Ó','Ò','Ỏ','Õ','Ọ','Ô','Ố','Ồ','Ổ','Ỗ','Ộ','Ơ','Ớ','Ờ','Ở','Ỡ','Ợ','Ú','Ù','Ủ','Ũ','Ụ','Ư','Ứ','Ừ','Ử','Ữ','Ự','Ý','Ỳ','Ỷ','Ỹ','Ỵ');
+        $lower = array('á','à','ả','ã','ạ','ă','ắ','ằ','ẳ','ẵ','ặ','â','ấ','ầ','ẩ','ẫ','ậ','đ','é','è','ẻ','ẽ','ẹ','ê','ế','ề','ể','ễ','ệ','í','ì','ỉ','ĩ','ị','ó','ò','ỏ','õ','ọ','ô','ố','ồ','ổ','ỗ','ộ','ơ','ớ','ờ','ở','ỡ','ợ','ú','ù','ủ','ũ','ụ','ư','ứ','ừ','ử','ữ','ự','ý','ỳ','ỷ','ỹ','ỵ');
+        return str_replace($upper, $lower, strtolower((string)$str));
+    }
+}
+
+if (!function_exists('mb_strtoupper')) {
+    function mb_strtoupper($str, $encoding = 'UTF-8')
+    {
+        $lower = array('á','à','ả','ã','ạ','ă','ắ','ằ','ẳ','ẵ','ặ','â','ấ','ầ','ẩ','ẫ','ậ','đ','é','è','ẻ','ẽ','ẹ','ê','ế','ề','ể','ễ','ệ','í','ì','ỉ','ĩ','ị','ó','ò','ỏ','õ','ọ','ô','ố','ồ','ổ','ỗ','ộ','ơ','ớ','ờ','ở','ỡ','ợ','ú','ù','ủ','ũ','ụ','ư','ứ','ừ','ử','ữ','ự','ý','ỳ','ỷ','ỹ','ỵ');
+        $upper = array('Á','À','Ả','Ã','Ạ','Ă','Ắ','Ằ','Ẳ','Ẵ','Ặ','Â','Ấ','Ầ','Ẩ','Ẫ','Ậ','Đ','É','È','Ẻ','Ẽ','Ẹ','Ê','Ế','Ề','Ể','Ễ','Ệ','Í','Ì','Ỉ','Ĩ','Ị','Ó','Ò','Ỏ','Õ','Ọ','Ô','Ố','Ồ','Ổ','Ỗ','Ộ','Ơ','Ớ','Ờ','Ở','Ỡ','Ợ','Ú','Ù','Ủ','Ũ','Ụ','Ư','Ứ','Ừ','Ử','Ữ','Ự','Ý','Ỳ','Ỷ','Ỹ','Ỵ');
+        return str_replace($lower, $upper, strtoupper((string)$str));
+    }
+}
+
+function secure_random_hex($bytes = 16)
+{
+    $bytes = max(1, (int)$bytes);
+    if (function_exists('random_bytes')) {
+        try {
+            return bin2hex(random_bytes($bytes));
+        } catch (Exception $e) {
+            // Fallback below
+        }
+    }
+    if (function_exists('openssl_random_pseudo_bytes')) {
+        $raw = openssl_random_pseudo_bytes($bytes);
+        if ($raw !== false) {
+            return bin2hex($raw);
+        }
+    }
+    $out = '';
+    while (strlen($out) < $bytes * 2) {
+        $out .= md5(uniqid((string)mt_rand(), true));
+    }
+    return substr($out, 0, $bytes * 2);
+}
+
+function set_http_status($code)
+{
+    $code = (int)$code;
+    if (function_exists('http_response_code')) {
+        http_response_code($code);
+    } else {
+        header('HTTP/1.1 ' . $code, true, $code);
+    }
+}
 
 function base_path_prefix()
 {
@@ -50,7 +190,7 @@ function e($value)
 function csrf_token()
 {
     if (empty($_SESSION['_csrf_token'])) {
-        $_SESSION['_csrf_token'] = bin2hex(random_bytes(32));
+        $_SESSION['_csrf_token'] = secure_random_hex(32);
     }
     return $_SESSION['_csrf_token'];
 }
@@ -143,7 +283,7 @@ function redirect_back($fallback = '/')
 
 function abort_http($code = 404, $message = '')
 {
-    http_response_code($code);
+    set_http_status($code);
     $viewFile = ROOT_PATH . '/views/errors/' . $code . '.php';
     if (file_exists($viewFile)) {
         $errorMessage = $message;
@@ -177,9 +317,9 @@ function view_render($view, $data = array(), $layout = null)
 
 function json_response($data, $status = 200)
 {
-    http_response_code($status);
+    set_http_status($status);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    echo json_encode($data, defined('JSON_UNESCAPED_UNICODE') ? JSON_UNESCAPED_UNICODE : 0);
     exit;
 }
 

@@ -1,9 +1,9 @@
 <?php
 $highlightKeyword = isset($highlightKeyword) ? (string) $highlightKeyword : '';
-$postUrl = app_url('/' . ($postItem['category_slug'] ?? 'tin-tuc') . '/' . $postItem['slug']);
+$postUrl = app_url('/' . (isset($postItem['category_slug']) ? $postItem['category_slug'] : 'tin-tuc') . '/' . $postItem['slug']);
 $thumbUrl = post_thumbnail_url($postItem);
-$pubDate = !empty($postItem['published_at']) ? $postItem['published_at'] : ($postItem['created_at'] ?? date('Y-m-d'));
-$readMins = reading_time_minutes($postItem['content'] ?? ($postItem['excerpt'] ?? ''));
+$pubDate = !empty($postItem['published_at']) ? $postItem['published_at'] : (isset($postItem['created_at']) ? $postItem['created_at'] : date('Y-m-d'));
+$readMins = reading_time_minutes((isset($postItem['content']) ? $postItem['content'] : (isset($postItem['excerpt']) ? $postItem['excerpt'] : '')));
 ?>
 <article class="card h-100 border-0 shadow-sm overflow-hidden">
     <div class="row g-0 h-100">
@@ -31,7 +31,7 @@ $readMins = reading_time_minutes($postItem['content'] ?? ($postItem['excerpt'] ?
 
                 <p class="card-text text-body-secondary small mb-3 flex-grow-1">
                     <?php
-                    $excerptShort = limit_text((string) ($postItem['excerpt'] ?? ''), 165);
+                    $excerptShort = limit_text((string) (isset($postItem['excerpt']) ? $postItem['excerpt'] : ''), 165);
                     echo $highlightKeyword !== '' ? SearchService::highlight($excerptShort, $highlightKeyword) : e($excerptShort);
                     ?>
                 </p>
@@ -47,7 +47,7 @@ $readMins = reading_time_minutes($postItem['content'] ?? ($postItem['excerpt'] ?
                         <span><i class="bi bi-clock me-1"></i><?php echo date('d/m/Y', strtotime((string) $pubDate)); ?></span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <span title="Lượt xem"><i class="bi bi-eye me-1"></i><?php echo number_format((int) ($postItem['views'] ?? 0)); ?></span>
+                        <span title="Lượt xem"><i class="bi bi-eye me-1"></i><?php echo number_format((int) (isset($postItem['views']) ? $postItem['views'] : 0)); ?></span>
                         <span title="Thời gian đọc ước tính"><i class="bi bi-book me-1"></i><?php echo $readMins; ?> phút</span>
                     </div>
                 </div>

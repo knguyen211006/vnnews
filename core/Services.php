@@ -345,7 +345,7 @@ class PostService
         if (!is_dir($dir)) {
             mkdir($dir, 0777, true);
         }
-        $filename = date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+        $filename = date('Ymd_His') . '_' . secure_random_hex(4) . '.' . $ext;
         $dest = $dir . '/' . $filename;
         if (!move_uploaded_file($file['tmp_name'], $dest)) {
             throw new Exception('Không thể lưu tệp ảnh tải lên.');

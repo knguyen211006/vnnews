@@ -22,7 +22,7 @@
             </div>
         </div>
 
-        <h5 class="fw-bold mb-3">Bài viết của <?php echo e($author['name']); ?> (<?php echo (int) ($pagination['total'] ?? count($posts)); ?>)</h5>
+        <h5 class="fw-bold mb-3">Bài viết của <?php echo e($author['name']); ?> (<?php echo (int) (isset($pagination['total']) ? $pagination['total'] : count($posts)); ?>)</h5>
 
         <?php if (!empty($posts)): ?>
             <div class="d-flex flex-column gap-3 mb-4">
@@ -31,7 +31,7 @@
                 <?php endforeach; ?>
             </div>
 
-            <?php if (($pagination['last_page'] ?? 1) > 1): ?>
+            <?php if ((isset($pagination['last_page']) ? $pagination['last_page'] : 1) > 1): ?>
                 <nav aria-label="Phân trang">
                     <ul class="pagination justify-content-center">
                         <?php for ($p = 1; $p <= (int) $pagination['last_page']; $p++): ?>

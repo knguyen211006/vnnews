@@ -1,7 +1,7 @@
 <?php
-$postUrl = app_url('/' . ($post['category_slug'] ?? 'tin-tuc') . '/' . $post['slug']);
+$postUrl = app_url('/' . (isset($post['category_slug']) ? $post['category_slug'] : 'tin-tuc') . '/' . $post['slug']);
 $pubDate = !empty($post['published_at']) ? $post['published_at'] : $post['created_at'];
-$readMins = reading_time_minutes($post['content'] ?? '');
+$readMins = reading_time_minutes(isset($post['content']) ? $post['content'] : '');
 $currentUser = Auth::user();
 ?>
 <nav aria-label="breadcrumb" class="mb-3">
@@ -159,7 +159,7 @@ $currentUser = Auth::user();
                 <div class="card-body">
                     <div class="row g-3">
                         <?php foreach ($relatedPosts as $rel): ?>
-                            <?php $relUrl = app_url('/' . ($rel['category_slug'] ?? 'tin-tuc') . '/' . $rel['slug']); ?>
+                            <?php $relUrl = app_url('/' . (isset($rel['category_slug']) ? $rel['category_slug'] : 'tin-tuc') . '/' . $rel['slug']); ?>
                             <div class="col-md-6">
                                 <div class="card border-0 bg-body-tertiary h-100 overflow-hidden">
                                     <img src="<?php echo e(post_thumbnail_url($rel)); ?>" class="card-img-top" style="height:140px;object-fit:cover;" alt="<?php echo e($rel['title']); ?>">

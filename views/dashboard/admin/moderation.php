@@ -5,17 +5,17 @@
 <ul class="nav nav-pills mb-3 gap-2">
     <li class="nav-item">
         <a class="nav-link <?php echo $currentStatus === 'pending' ? 'active' : ''; ?>" href="<?php echo e(app_url('/dashboard/admin/moderation?status=pending')); ?>">
-            Chờ duyệt <span class="badge bg-danger ms-1"><?php echo (int) ($counts['pending'] ?? 0); ?></span>
+            Chờ duyệt <span class="badge bg-danger ms-1"><?php echo (int) (isset($counts['pending']) ? $counts['pending'] : 0); ?></span>
         </a>
     </li>
     <li class="nav-item">
         <a class="nav-link <?php echo $currentStatus === 'published' ? 'active' : ''; ?>" href="<?php echo e(app_url('/dashboard/admin/moderation?status=published')); ?>">
-            Đã xuất bản <span class="badge bg-success ms-1"><?php echo (int) ($counts['published'] ?? 0); ?></span>
+            Đã xuất bản <span class="badge bg-success ms-1"><?php echo (int) (isset($counts['published']) ? $counts['published'] : 0); ?></span>
         </a>
     </li>
     <li class="nav-item">
         <a class="nav-link <?php echo $currentStatus === 'rejected' ? 'active' : ''; ?>" href="<?php echo e(app_url('/dashboard/admin/moderation?status=rejected')); ?>">
-            Đã từ chối <span class="badge bg-secondary ms-1"><?php echo (int) ($counts['rejected'] ?? 0); ?></span>
+            Đã từ chối <span class="badge bg-secondary ms-1"><?php echo (int) (isset($counts['rejected']) ? $counts['rejected'] : 0); ?></span>
         </a>
     </li>
 </ul>
@@ -38,8 +38,8 @@
                     <?php foreach ($posts as $p): ?>
                         <tr>
                             <td class="fw-semibold"><?php echo e($p['title']); ?></td>
-                            <td><?php echo e($p['author_name'] ?? ''); ?></td>
-                            <td><?php echo e($p['category_name'] ?? ''); ?></td>
+                            <td><?php echo e(isset($p['author_name']) ? $p['author_name'] : ''); ?></td>
+                            <td><?php echo e(isset($p['category_name']) ? $p['category_name'] : ''); ?></td>
                             <td><?php echo post_status_badge($p['status']); ?></td>
                             <td><?php echo date('d/m/Y H:i', strtotime((string) $p['updated_at'])); ?></td>
                             <td class="text-end">

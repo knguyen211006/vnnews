@@ -3,7 +3,7 @@
 if (!empty($featuredPosts)):
     $mainFeatured = $featuredPosts[0];
     $subFeatured = array_slice($featuredPosts, 1, 2);
-    $mainUrl = app_url('/' . ($mainFeatured['category_slug'] ?? 'tin-tuc') . '/' . $mainFeatured['slug']);
+    $mainUrl = app_url('/' . (isset($mainFeatured['category_slug']) ? $mainFeatured['category_slug'] : 'tin-tuc') . '/' . $mainFeatured['slug']);
 ?>
 <section class="mb-5">
     <div class="row g-4">
@@ -23,11 +23,11 @@ if (!empty($featuredPosts)):
                         </a>
                     </h2>
                     <p class="card-text small text-light opacity-75 d-none d-sm-block mb-2">
-                        <?php echo e(limit_text((string) ($mainFeatured['excerpt'] ?? ''), 150)); ?>
+                        <?php echo e(limit_text((string) (isset($mainFeatured['excerpt']) ? $mainFeatured['excerpt'] : ''), 150)); ?>
                     </p>
                     <div class="small text-light opacity-75">
-                        <i class="bi bi-person me-1"></i><?php echo e($mainFeatured['author_name'] ?? ''); ?> &bull;
-                        <i class="bi bi-eye ms-2 me-1"></i><?php echo number_format((int) ($mainFeatured['views'] ?? 0)); ?> lượt xem
+                        <i class="bi bi-person me-1"></i><?php echo e(isset($mainFeatured['author_name']) ? $mainFeatured['author_name'] : ''); ?> &bull;
+                        <i class="bi bi-eye ms-2 me-1"></i><?php echo number_format((int) (isset($mainFeatured['views']) ? $mainFeatured['views'] : 0)); ?> lượt xem
                     </div>
                 </div>
             </div>
@@ -36,7 +36,7 @@ if (!empty($featuredPosts)):
         <?php if (!empty($subFeatured)): ?>
             <div class="col-lg-4 d-flex flex-column gap-3">
                 <?php foreach ($subFeatured as $sub): ?>
-                    <?php $subUrl = app_url('/' . ($sub['category_slug'] ?? 'tin-tuc') . '/' . $sub['slug']); ?>
+                    <?php $subUrl = app_url('/' . (isset($sub['category_slug']) ? $sub['category_slug'] : 'tin-tuc') . '/' . $sub['slug']); ?>
                     <div class="card border-0 shadow-sm overflow-hidden flex-fill">
                         <div class="row g-0 h-100">
                             <div class="col-5">
@@ -55,7 +55,7 @@ if (!empty($featuredPosts)):
                                         </a>
                                     </h6>
                                     <div class="mt-auto text-body-secondary" style="font-size: 0.74rem;">
-                                        <i class="bi bi-clock me-1"></i><?php echo date('d/m/Y', strtotime((string) ($sub['published_at'] ?? $sub['created_at']))); ?>
+                                        <i class="bi bi-clock me-1"></i><?php echo date('d/m/Y', strtotime((string) (isset($sub['published_at']) ? $sub['published_at'] : $sub['created_at']))); ?>
                                     </div>
                                 </div>
                             </div>
@@ -75,7 +75,7 @@ if (!empty($featuredPosts)):
             <h4 class="fw-bold mb-0 text-primary">
                 <i class="bi bi-clock-history me-2"></i>Tin tức mới nhất
             </h4>
-            <span class="text-body-secondary small"><?php echo (int) ($pagination['total'] ?? 0); ?> bài viết</span>
+            <span class="text-body-secondary small"><?php echo (int) (isset($pagination['total']) ? $pagination['total'] : 0); ?> bài viết</span>
         </div>
 
         <?php if (!empty($latestPosts)): ?>
@@ -85,7 +85,7 @@ if (!empty($featuredPosts)):
                 <?php endforeach; ?>
             </div>
 
-            <?php if (($pagination['last_page'] ?? 1) > 1): ?>
+            <?php if ((isset($pagination['last_page']) ? $pagination['last_page'] : 1) > 1): ?>
                 <nav aria-label="Phân trang">
                     <ul class="pagination justify-content-center">
                         <?php
@@ -118,7 +118,7 @@ if (!empty($featuredPosts)):
                     </div>
                     <div class="row g-3">
                         <?php foreach ($block['posts'] as $bPost): ?>
-                            <?php $bUrl = app_url('/' . ($bPost['category_slug'] ?? 'tin-tuc') . '/' . $bPost['slug']); ?>
+                            <?php $bUrl = app_url('/' . (isset($bPost['category_slug']) ? $bPost['category_slug'] : 'tin-tuc') . '/' . $bPost['slug']); ?>
                             <div class="col-md-6">
                                 <div class="card border-0 shadow-sm h-100 overflow-hidden">
                                     <img src="<?php echo e(post_thumbnail_url($bPost)); ?>" class="card-img-top" style="height: 165px; object-fit: cover;" alt="<?php echo e($bPost['title']); ?>">
@@ -129,8 +129,8 @@ if (!empty($featuredPosts)):
                                             </a>
                                         </h6>
                                         <div class="mt-auto small text-body-secondary">
-                                            <span><?php echo e($bPost['author_name'] ?? ''); ?></span> &bull;
-                                            <span><?php echo date('d/m/Y', strtotime((string) ($bPost['published_at'] ?? $bPost['created_at']))); ?></span>
+                                            <span><?php echo e(isset($bPost['author_name']) ? $bPost['author_name'] : ''); ?></span> &bull;
+                                            <span><?php echo date('d/m/Y', strtotime((string) (isset($bPost['published_at']) ? $bPost['published_at'] : $bPost['created_at']))); ?></span>
                                         </div>
                                     </div>
                                 </div>

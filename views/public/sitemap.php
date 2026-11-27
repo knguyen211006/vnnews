@@ -18,7 +18,7 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     <?php foreach ($posts as $p): ?>
     <url>
         <loc><?php echo e(app_url('/' . $p['category_slug'] . '/' . $p['slug'])); ?></loc>
-        <lastmod><?php echo date('c', strtotime((string) ($p['updated_at'] ?? $p['published_at']))); ?></lastmod>
+        <lastmod><?php echo date('c', strtotime((string) (isset($p['updated_at']) ? $p['updated_at'] : $p['published_at']))); ?></lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>

@@ -15,11 +15,11 @@
 <div class="card border-0 shadow-sm">
     <div class="card-body p-4">
         <div class="mb-2">
-            <span class="badge bg-primary"><?php echo e($post['category_name'] ?? ''); ?></span>
+            <span class="badge bg-primary"><?php echo e(isset($post['category_name']) ? $post['category_name'] : ''); ?></span>
             <?php echo post_status_badge($post['status']); ?>
         </div>
         <h2 class="fw-bold mb-2"><?php echo e($post['title']); ?></h2>
-        <p class="text-body-secondary small mb-3">Tác giả: <strong><?php echo e($post['author_name'] ?? ''); ?></strong></p>
+        <p class="text-body-secondary small mb-3">Tác giả: <strong><?php echo e(isset($post['author_name']) ? $post['author_name'] : ''); ?></strong></p>
         <?php if (!empty($post['excerpt'])): ?>
             <p class="lead fs-6 text-body-secondary mb-3"><?php echo e($post['excerpt']); ?></p>
         <?php endif; ?>

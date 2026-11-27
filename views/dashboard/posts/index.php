@@ -1,5 +1,5 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h5 class="fw-bold mb-0"><?php echo e($title ?? 'Bài viết'); ?></h5>
+    <h5 class="fw-bold mb-0"><?php echo e(isset($title) ? $title : 'Bài viết'); ?></h5>
     <a href="<?php echo e(app_url('/dashboard/posts/create')); ?>" class="btn btn-primary btn-sm">
         <i class="bi bi-plus-lg me-1"></i>Viết bài mới
     </a>
@@ -9,22 +9,22 @@
     <div class="card-body">
         <form action="<?php echo e(app_url('/dashboard/posts')); ?>" method="GET" class="row g-2">
             <div class="col-md-4">
-                <input type="search" name="q" class="form-control form-control-sm" placeholder="Tìm theo tiêu đề..." value="<?php echo e($filters['q'] ?? ''); ?>">
+                <input type="search" name="q" class="form-control form-control-sm" placeholder="Tìm theo tiêu đề..." value="<?php echo e(isset($filters['q']) ? $filters['q'] : ''); ?>">
             </div>
             <div class="col-md-3">
                 <select name="status" class="form-select form-select-sm">
                     <option value="">-- Tất cả trạng thái --</option>
-                    <option value="draft" <?php echo ($filters['status'] ?? '') === 'draft' ? 'selected' : ''; ?>>Bản nháp</option>
-                    <option value="pending" <?php echo ($filters['status'] ?? '') === 'pending' ? 'selected' : ''; ?>>Chờ duyệt</option>
-                    <option value="published" <?php echo ($filters['status'] ?? '') === 'published' ? 'selected' : ''; ?>>Đã xuất bản</option>
-                    <option value="rejected" <?php echo ($filters['status'] ?? '') === 'rejected' ? 'selected' : ''; ?>>Từ chối</option>
+                    <option value="draft" <?php echo (isset($filters['status']) ? $filters['status'] : '') === 'draft' ? 'selected' : ''; ?>>Bản nháp</option>
+                    <option value="pending" <?php echo (isset($filters['status']) ? $filters['status'] : '') === 'pending' ? 'selected' : ''; ?>>Chờ duyệt</option>
+                    <option value="published" <?php echo (isset($filters['status']) ? $filters['status'] : '') === 'published' ? 'selected' : ''; ?>>Đã xuất bản</option>
+                    <option value="rejected" <?php echo (isset($filters['status']) ? $filters['status'] : '') === 'rejected' ? 'selected' : ''; ?>>Từ chối</option>
                 </select>
             </div>
             <div class="col-md-3">
                 <select name="category_id" class="form-select form-select-sm">
                     <option value="">-- Tất cả chuyên mục --</option>
                     <?php foreach ($categories as $c): ?>
-                        <option value="<?php echo (int) $c['id']; ?>" <?php echo ((string) ($filters['category_id'] ?? '') === (string) $c['id']) ? 'selected' : ''; ?>>
+                        <option value="<?php echo (int) $c['id']; ?>" <?php echo ((string) (isset($filters['category_id']) ? $filters['category_id'] : '') === (string) $c['id']) ? 'selected' : ''; ?>>
                             <?php echo e($c['name']); ?>
                         </option>
                     <?php endforeach; ?>
@@ -64,10 +64,10 @@
                                     <div class="text-danger" style="font-size:0.75rem;">Lý do: <?php echo e($p['reject_reason']); ?></div>
                                 <?php endif; ?>
                             </td>
-                            <td><?php echo e($p['category_name'] ?? ''); ?></td>
-                            <td><?php echo e($p['author_name'] ?? ''); ?></td>
+                            <td><?php echo e(isset($p['category_name']) ? $p['category_name'] : ''); ?></td>
+                            <td><?php echo e(isset($p['author_name']) ? $p['author_name'] : ''); ?></td>
                             <td><?php echo post_status_badge($p['status']); ?></td>
-                            <td class="text-end"><?php echo number_format((int) ($p['views'] ?? 0)); ?></td>
+                            <td class="text-end"><?php echo number_format((int) (isset($p['views']) ? $p['views'] : 0)); ?></td>
                             <td class="text-end">
                                 <div class="d-inline-flex gap-1">
                                     <a href="<?php echo e(app_url('/dashboard/posts/' . (int) $p['id'] . '/edit')); ?>" class="btn btn-sm btn-outline-primary" title="Sửa">
